@@ -1,0 +1,1347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Closet Capsule</title>
+  <style>
+    @font-face {
+      font-family: Chivo;
+      src: url("assets/Chivo-VariableFont_wght.ttf") format("truetype");
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 16px;
+      overflow: hidden;
+      background: #e8e9ed;
+      font-family: Chivo, sans-serif;
+    }
+
+    .phone-space {
+      width: 421px;
+      height: 880px;
+      position: relative;
+      flex: none;
+    }
+
+    .phone {
+      position: absolute;
+      width: 421px;
+      height: 880px;
+      padding: 14px;
+      border-radius: 58px;
+      background: #17191f;
+      box-shadow: 0 0 0 2px #858892, 0 22px 55px rgba(0, 0, 0, .25);
+      transform-origin: top left;
+    }
+
+    .screen {
+      position: relative;
+      width: 393px;
+      height: 852px;
+      overflow: hidden;
+      border-radius: 44px;
+      background: #202453;
+      color: #ddf8ff;
+    }
+
+    .title {
+      position: absolute;
+      top: 56px;
+      left: 17px;
+      width: 358px;
+      margin: 0;
+      color: #ff7ccf;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: normal;
+      letter-spacing: 2.34px;
+      text-align: center;
+    }
+
+    .tile {
+      position: absolute;
+      width: 154px;
+      height: 196px;
+      border-radius: 16px;
+      background: rgba(102, 145, 208, .25);
+    }
+
+    .tile-one { left: 28px; top: 140px; background: #6f98d5; }
+    .tile-two { left: 210px; top: 140px; }
+    .tile-three { left: 28px; top: 364px; }
+    .tile-four { left: 210px; top: 364px; }
+    .tile-five { left: 28px; top: 588px; }
+    .tile-six { left: 210px; top: 588px; }
+
+    .empty-state {
+      position: absolute;
+      left: 20px;
+      top: 102px;
+      width: 113px;
+      transform: translateY(-50%);
+      margin: 0;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: normal;
+      text-align: center;
+    }
+
+    .empty-state span { display: block; }
+    .empty-state .prompt { margin-top: 17px; font-weight: 500; text-decoration: underline; }
+
+    .navigation {
+      position: absolute;
+      left: 7px;
+      top: 767px;
+      width: 379px;
+      height: 69px;
+      border-radius: 44px;
+      background: #2d5795;
+    }
+
+    .active-tab {
+      position: absolute;
+      left: 15px;
+      top: 9px;
+      width: 176px;
+      height: 51px;
+      border-radius: 44px;
+      background: rgba(102, 145, 208, .5);
+    }
+
+    .nav-label {
+      position: absolute;
+      top: 23px;
+      margin: 0;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: normal;
+      white-space: nowrap;
+    }
+
+    .tracker { left: 32px; }
+    .outfit { left: 221px; }
+    .nav-label { padding: 0; border: 0; background: transparent; color: #ddf8ff; }
+    .active-tab.outfit-active { left: 188px; }
+
+    .add-item {
+      position: absolute;
+      left: 239px;
+      top: 702px;
+      width: 136px;
+      height: 51px;
+      border-radius: 44px;
+      background: #d162b2;
+      color: #ffeefa;
+    }
+
+    .add-label {
+      position: absolute;
+      top: 14px;
+      left: 21px;
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+      line-height: normal;
+      white-space: nowrap;
+    }
+
+    .add-label span { font-size: 20px; }
+    .new-outfit, .new-outfit .add-label { font-size: 18px; font-weight: 500; }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    .empty-trigger { border: 0; padding: 0; color: inherit; background: transparent; text-align: inherit; }
+    .add-item { border: 0; text-align: left; }
+    .add-item.new-outfit { left: auto; right: 18px; width: 149px; height: 51px; padding: 0; }
+    .new-outfit .add-label { position: absolute; left: 21px; top: 14px; display: block; }
+    .search-items { position: absolute; left: 28px; top: 132px; width: 336px; height: 30px; padding: 0 14px; border: 0; border-radius: 40px; background: rgba(102, 145, 208, .5); color: #ddf8ff; font-size: 16px; }
+    .search-items::placeholder { color: rgba(133, 229, 255, .5); opacity: 1; }
+    .search-items:focus-visible { outline: 3px solid #ff7ccf; outline-offset: 2px; }
+    .closet-items { position: absolute; left: 28px; top: 182px; width: 336px; height: 585px; overflow: hidden; }
+    .closet-items.scrollable { overflow-y: auto; }
+    .closet-grid { position: relative; display: grid; grid-template-columns: repeat(2, 154px); grid-auto-rows: 196px; gap: 28px; }
+    .closet-items .tile { position: relative; left: auto; top: auto; }
+    .closet-items:not(.populated) .tile:first-child, .closet-items.populated .tile.has-item { background: #6f98d5; }
+    .closet-items .empty-state { left: 20px; }
+    .closet-items.populated .tile.selected { background: #ff7ccf; }
+    .tile.selected .tile-frame { border-color: #a74874; }
+    .tile.has-item { border: 0; padding: 0; cursor: pointer; }
+    .tile-frame { position: absolute; inset: 5px; overflow: hidden; border: 4px solid #2d5795; border-radius: 10px; }
+    .tile-image { width: 100%; height: 100%; object-fit: cover; }
+    .tile-name { display: grid; width: 100%; height: 100%; place-items: center; padding: 8px; color: #202453; text-align: center; font-size: 14px; overflow-wrap: anywhere; }
+    .outfit-collage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); width: 100%; height: 100%; gap: 2px; }
+    .outfit-collage.single { grid-template-columns: 1fr; }
+    .collage-piece { min-width: 0; min-height: 0; overflow: hidden; background: #6f98d5; }
+    .collage-piece img { width: 100%; height: 100%; object-fit: cover; }
+    .collage-piece .tile-name { font-size: 11px; }
+    .no-results { grid-column: 1 / -1; margin: 10px 0; text-align: center; font-size: 16px; }
+    .outfit-picker { position: absolute; inset: 0; z-index: 2; background: #202453; }
+    .picker-header { position: absolute; inset: 0 0 auto; height: 154px; background: #8a2e64; color: #ffeefa; }
+    .picker-header-overlay { position: absolute; left: -1px; top: -68px; width: 394px; height: 195.596px; pointer-events: none; }
+    .picker-title { position: absolute; left: 28px; top: 56px; margin: 0; font-size: 24px; font-weight: 700; }
+    .picker-subtitle { position: absolute; left: 28px; top: 116px; margin: 0; font-size: 20px; }
+    .picker-search { top: 170px; }
+    .picker-items { top: 220px; height: 632px; }
+    .picker-close { position: absolute; left: 18px; top: 702px; width: 55px; height: 51px; border: 0; border-radius: 44px; background: #d162b2; color: #ffeefa; font-size: 20px; font-weight: 500; }
+    .picker-items .tile.selected .tile-frame { border-color: #8a2e64; }
+    .use-clothes { position: absolute; right: 18px; top: 702px; width: 155px; height: 51px; border: 0; border-radius: 44px; background: #d162b2; color: #ffeefa; font-size: 20px; font-weight: 500; }
+    .arrange { position: absolute; inset: 0; z-index: 2; overflow-y: auto; overscroll-behavior: contain; background: #8a2e64; color: #ffeefa; }
+    .arrange-content { position: relative; min-height: 100%; padding-top: 168px; padding-bottom: 40px; }
+    .arrange-header { position: absolute; top: 0; left: 0; width: 100%; }
+    .arrange-back { position: absolute; right: 22px; top: 53px; border: 0; background: transparent; color: #ffeefa; font-size: 26px; }
+    .arrange-exit { position: absolute; right: 56px; top: 53px; border: 0; background: transparent; color: #ffeefa; font-size: 24px; }
+    .arrange-items { display: grid; gap: 28px; margin: 0 22px 28px 28px; }
+    .arrange-row { position: relative; height: 196px; display: flex; gap: 14px; }
+    .arrange-tile { position: relative; flex: none; background: #ff7ccf; }
+    .arrange-tile .tile-frame { border-color: #8a2e64; }
+    .arrange-options { padding-top: 14px; }
+    .arrange-group { display: flex; flex-wrap: wrap; gap: 7px 10px; border: 0; margin: 0; padding: 0; }
+    .arrange-layers { display: grid; margin-top: 42px; justify-items: start; }
+    .choice { display: inline-flex; position: relative; cursor: pointer; }
+    .choice input { position: absolute; opacity: 0; }
+    .choice span { padding: 3px 18px; min-height: 28px; border-radius: 30px; background: rgba(209, 98, 178, .5); color: rgba(255, 238, 250, .5); font-size: 18px; line-height: 22px; white-space: nowrap; }
+    .choice input:checked + span { background: #d162b2; color: #ffeefa; }
+    .choice input:focus-visible + span { outline: 3px solid #ff7ccf; outline-offset: 2px; }
+    .outfit-fields { margin: 0 28px; }
+    .outfit-field-label { display: block; margin-bottom: 9px; font-size: 20px; font-weight: 500; }
+    .outfit-name { display: block; width: 100%; height: 42px; padding: 0 19px; border: 0; border-radius: 30px; background: rgba(7, 9, 35, .5); color: #ffadda; font-size: 18px; }
+    .outfit-name::placeholder { color: #ffadda; }
+    .formality { margin-top: 28px; }
+    .formality .choice span { min-height: 36px; padding: 7px 18px; }
+    .arrange-actions { display: flex; justify-content: space-between; margin: 38px 18px 0; }
+    .arrange-save, .outfit-delete { min-width: 91px; height: 51px; border: 0; border-radius: 44px; background: #d162b2; color: #ffeefa; font-size: 20px; font-weight: 500; }
+    .arrange-save { margin-left: auto; }
+    .reselect-clothes { position: absolute; right: 18px; top: 113px; height: 30px; padding: 0 12px; border: 0; border-radius: 30px; background: #d162b2; color: #ffeefa; font-size: 14px; }
+    .arrange-message { margin: 12px 28px 0; font-size: 14px; }
+
+    .overlay { position: absolute; inset: 0; z-index: 2; background: rgba(7, 9, 35, .5); }
+    .sheet {
+      position: absolute; inset: 140px 0 0; z-index: 3;
+      overflow-y: auto; overscroll-behavior: contain; border-radius: 44px 44px 0 0;
+      background: #2d5795; scrollbar-width: thin;
+    }
+    .sheet-content { position: relative; min-height: 1117px; }
+    .sheet-header { height: 98px; border-radius: 44px 44px 0 0; background: rgba(32, 36, 83, .3); }
+    .sheet-title { position: absolute; left: 28px; top: 33px; margin: 0; font-size: 24px; font-weight: 700; }
+    .close-sheet { position: absolute; top: 29px; right: 25px; width: 36px; height: 36px; border: 0; background: transparent; color: #ddf8ff; font-size: 28px; line-height: 1; }
+    .field-label { position: absolute; left: 28px; margin: 0; font-size: 20px; font-weight: 500; line-height: 24px; }
+    .type-label { top: 149px; }
+    .brand-label { top: 275px; }
+    .colour-label { top: 401px; }
+    .image-label { top: 597px; }
+    .text-field { position: absolute; left: 28px; width: 336px; height: 42px; border: 0; border-radius: 30px; padding: 0 19px; background: rgba(7, 9, 35, .5); color: #ddf8ff; font-size: 18px; }
+    .text-field::placeholder { color: rgba(133, 229, 255, .5); opacity: 1; }
+    .type-field { top: 182px; }
+    .brand-field { top: 308px; }
+    .colours { position: absolute; left: 36px; top: 448px; display: grid; grid-template-columns: repeat(6, 42px); gap: 14px; border: 0; margin: 0; padding: 0; }
+    .colour { display: block; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; }
+    .colour input { position: absolute; opacity: 0; width: 42px; height: 42px; margin: 0; cursor: pointer; }
+    .colour span { display: block; width: 42px; height: 42px; border-radius: 50%; background: var(--colour); }
+    .colour input:checked + span { box-shadow: inset 0 0 0 3px #ddf8ff, 0 0 0 2px #202453; }
+    .colour input:focus-visible + span, button:focus-visible, .image-upload:focus-within { outline: 3px solid #ff7ccf; outline-offset: 3px; }
+    .image-upload { position: absolute; left: 28px; top: 634px; width: 336px; height: 336px; display: grid; place-items: center; overflow: hidden; border-radius: 30px; background: rgba(7, 9, 35, .5); color: rgba(133, 229, 255, .5); font-size: 18px; cursor: pointer; }
+    .image-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .image-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .save-item { position: absolute; top: 998px; right: 18px; width: 91px; height: 51px; border: 0; border-radius: 44px; background: #d162b2; color: #ffeefa; font-size: 20px; font-weight: 500; }
+    .form-message { position: absolute; top: 1057px; left: 28px; right: 28px; margin: 0; color: #ffeefa; font-size: 14px; }
+    .details { position: absolute; inset: 364px 0 0; z-index: 1; overflow-y: auto; overscroll-behavior: contain; border-radius: 44px 44px 0 0; background: #8a2e64; color: #ffeefa; scrollbar-width: thin; }
+    .details-content { position: relative; min-height: 488px; }
+    .details-header { height: 98px; border-radius: 44px 44px 0 0; background: rgba(32, 36, 83, .3); }
+    .details-title { position: absolute; left: 28px; top: 33px; margin: 0; font-size: 24px; font-weight: 700; }
+    .detail-label { position: absolute; left: 28px; font-size: 20px; font-weight: 500; line-height: 24px; }
+    .detail-type-label { top: 136px; }
+    .detail-brand-label { top: 249px; }
+    .detail-colour-label { top: 362px; }
+    .detail-value { position: absolute; left: 28px; width: 336px; height: 42px; padding: 0 19px; display: flex; align-items: center; border-radius: 30px; background: rgba(7, 9, 35, .5); color: #ffadda; font-size: 18px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .detail-type { top: 169px; }
+    .detail-brand { top: 282px; }
+    .detail-colours { position: absolute; top: 409px; left: 36px; width: 322px; display: flex; flex-wrap: wrap; gap: 14px; }
+    .detail-swatch { width: 42px; height: 42px; border-radius: 50%; background: var(--colour); }
+    .edit-item { position: sticky; float: right; bottom: 16px; margin: -67px 18px 16px 0; width: 110px; height: 51px; border: 0; border-radius: 44px; background: #d162b2; color: #ffeefa; font-size: 18px; font-weight: 500; }
+    .details .sheet-content { min-height: 1068px; color: #ffeefa; }
+    .details .sheet-header { background: rgba(32, 36, 83, .3); }
+    .details .sheet-title { color: #ffeefa; }
+    .details .close-sheet { color: #ffeefa; }
+    .details .type-label { top: 136px; }
+    .details .type-field { top: 169px; }
+    .details .brand-label { top: 249px; }
+    .details .brand-field { top: 282px; }
+    .details .colour-label { top: 362px; }
+    .details .colours { top: 409px; }
+    .details .image-label { top: 550px; }
+    .details .image-upload { top: 587px; color: #ffadda; }
+    .details .text-field { color: #ffadda; }
+    .details .text-field::placeholder { color: rgba(255, 173, 218, .6); }
+    .details .save-item { top: 951px; }
+    .details .form-message { top: 1011px; }
+    .delete-item { position: absolute; left: 28px; top: 951px; height: 51px; padding: 0 22px; border: 0; border-radius: 44px; background: #d162b2; color: #ffeefa; font-size: 18px; font-weight: 500; }
+    .restart { flex: none; height: 40px; padding: 0 20px; border: 0; border-radius: 22px; background: #2d5795; color: #fff; font-size: 16px; font-weight: 500; }
+    .restart-message { position: absolute; bottom: 2px; margin: 0; color: #202453; font-size: 13px; }
+    .auth-panel { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 28px; background: #202453; }
+    .auth-form { width: 100%; display: grid; gap: 16px; }
+    .auth-title { margin: 0; color: #ff7ccf; font-size: 28px; text-align: center; }
+    .auth-description, .auth-message { margin: 0; text-align: center; }
+    .auth-field { width: 100%; height: 46px; padding: 0 16px; border: 0; border-radius: 24px; background: rgba(7, 9, 35, .5); color: #ddf8ff; font-size: 16px; }
+    .auth-submit, .auth-toggle { min-height: 46px; border: 0; border-radius: 24px; background: #d162b2; color: #ffeefa; font-size: 16px; }
+    .auth-toggle { background: transparent; text-decoration: underline; }
+    .sign-out { position: absolute; z-index: 1; top: 16px; right: 18px; border: 0; padding: 7px 12px; border-radius: 20px; background: #2d5795; color: #ddf8ff; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main class="phone-space" aria-label="Closet Capsule prototype in an iPhone frame">
+    <div class="phone">
+      <div class="screen">
+        <button class="sign-out" type="button" hidden>Sign out</button>
+        <section class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="auth-title" aria-label="Account sign in">
+          <form class="auth-form">
+            <h1 class="auth-title" id="auth-title">CLOSET CAPSULE</h1>
+            <p class="auth-description">Sign in to access your private closet.</p>
+            <input class="auth-field auth-email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
+            <input class="auth-field auth-password" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" minlength="6" required>
+            <button class="auth-submit" type="submit">Sign in</button>
+            <button class="auth-toggle" type="button">Create an account</button>
+            <p class="auth-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <input class="search-items" type="search" aria-label="Search clothing items" placeholder="Search" hidden>
+        <div class="closet-items" aria-label="Clothing items">
+          <div class="closet-grid">
+          <div class="tile tile-one">
+            <p class="empty-state"><button class="empty-trigger" type="button" data-open-sheet><span>No clothes added yet...</span><span class="prompt">Try adding one?</span></button></p>
+          </div>
+          <div class="tile" aria-hidden="true"></div>
+          <div class="tile" aria-hidden="true"></div>
+          <div class="tile" aria-hidden="true"></div>
+          <div class="tile" aria-hidden="true"></div>
+          <div class="tile" aria-hidden="true"></div>
+          </div>
+        </div>
+        <nav class="navigation" aria-label="Prototype navigation">
+          <div class="active-tab" aria-hidden="true"></div>
+          <button class="nav-label tracker" type="button" aria-current="page">Clothing Tracker</button>
+          <button class="nav-label outfit" type="button">Outfit Maker</button>
+        </nav>
+        <h1 class="title">CLOSET CAPSULE</h1>
+        <button class="add-item" type="button" data-open-sheet><span class="add-label"><span>+</span> Add Item</span></button>
+        <button class="add-item new-outfit" type="button" hidden><span class="add-label"><span>+</span> New Outfit</span></button>
+        <section class="outfit-picker" aria-labelledby="picker-title" hidden>
+          <div class="picker-header"><h2 class="picker-title" id="picker-title">New Outfit</h2><p class="picker-subtitle">Select Clothes</p><svg class="picker-header-overlay" viewBox="0 0 394 195.596" preserveAspectRatio="none" aria-hidden="true"><path d="M349 0C373.853 0 394 20.1472 394 45V161.793H1V195.596C0.346928 192.544 0 189.379 0 186.133V45C0 20.1472 20.1472 0 45 0H349Z" fill="#ff7cc4" fill-opacity=".5"/></svg></div>
+          <input class="search-items picker-search" type="search" placeholder="Search" aria-label="Search clothing for outfit">
+          <div class="closet-items picker-items" aria-label="Clothing for outfit"><div class="closet-grid picker-grid"></div></div>
+          <button class="picker-close" type="button" aria-label="Close new outfit">X</button>
+          <button class="use-clothes" type="button" hidden>Use Clothes</button>
+        </section>
+        <section class="arrange" aria-labelledby="arrange-title" hidden>
+          <form class="arrange-content">
+            <div class="picker-header arrange-header"><h2 class="picker-title" id="arrange-title">New Outfit</h2><p class="picker-subtitle">Arrange Outfit</p><svg class="picker-header-overlay" viewBox="0 0 394 195.596" preserveAspectRatio="none" aria-hidden="true"><path d="M349 0C373.853 0 394 20.1472 394 45V161.793H1V195.596C0.346928 192.544 0 189.379 0 186.133V45C0 20.1472 20.1472 0 45 0H349Z" fill="#ff7cc4" fill-opacity=".5"/></svg><button class="arrange-back" type="button" aria-label="Back to clothing selection">‹</button><button class="arrange-exit" type="button" aria-label="Close outfit editor">×</button><button class="reselect-clothes" type="button" hidden>Reselect Clothes</button></div>
+            <div class="arrange-items"></div>
+            <div class="outfit-fields">
+              <label class="outfit-field-label" for="outfit-name">Outfit Name</label>
+              <input class="outfit-name" id="outfit-name" name="outfitName" placeholder="Type..." required>
+              <fieldset class="arrange-group formality"><legend class="outfit-field-label">Formality</legend>
+                <label class="choice"><input type="radio" name="formality" value="Casual"><span>Casual</span></label>
+                <label class="choice"><input type="radio" name="formality" value="Smart"><span>Smart</span></label>
+                <label class="choice"><input type="radio" name="formality" value="Formal"><span>Formal</span></label>
+              </fieldset>
+            </div>
+            <div class="arrange-actions"><button class="outfit-delete" type="button" hidden>Delete</button><button class="arrange-save" type="submit">Save</button></div>
+            <p class="arrange-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="details" aria-labelledby="details-title" hidden>
+          <div class="details-content">
+            <div class="details-header"></div>
+            <h2 class="details-title" id="details-title">Item Description</h2>
+            <div class="detail-label detail-type-label">Clothing Type</div>
+            <div class="detail-value detail-type"></div>
+            <div class="detail-label detail-brand-label">Brand</div>
+            <div class="detail-value detail-brand"></div>
+            <div class="detail-label detail-colour-label">Colour(s)</div>
+            <div class="detail-colours" aria-label="Clothing colours"></div>
+          </div>
+          <button class="edit-item" type="button" aria-label="Edit item">✎ Edit</button>
+        </section>
+        <div class="overlay" hidden></div>
+        <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+          <form class="sheet-content" id="item-form">
+            <div class="sheet-header"></div>
+            <h2 class="sheet-title" id="sheet-title">Add Item</h2>
+            <button class="close-sheet" type="button" aria-label="Close add item">×</button>
+            <label class="field-label type-label" for="clothing-type">Clothing Type</label>
+            <input class="text-field type-field" id="clothing-type" name="type" placeholder="(e.g.) Ripped Skinny Jeans" required>
+            <label class="field-label brand-label" for="brand">Brand</label>
+            <input class="text-field brand-field" id="brand" name="brand" placeholder="(e.g.) Levi’s">
+            <div class="field-label colour-label" id="colour-label">Colour(s)</div>
+            <fieldset class="colours" aria-labelledby="colour-label">
+              <label class="colour" style="--colour:#d12d2d"><input type="checkbox" name="colour" value="Red" aria-label="Red"><span></span></label>
+              <label class="colour" style="--colour:#d1722d"><input type="checkbox" name="colour" value="Orange" aria-label="Orange"><span></span></label>
+              <label class="colour" style="--colour:#d1c42d"><input type="checkbox" name="colour" value="Yellow" aria-label="Yellow"><span></span></label>
+              <label class="colour" style="--colour:#47b53d"><input type="checkbox" name="colour" value="Green" aria-label="Green"><span></span></label>
+              <label class="colour" style="--colour:#2dabd1"><input type="checkbox" name="colour" value="Blue" aria-label="Blue"><span></span></label>
+              <label class="colour" style="--colour:#9b4dbc"><input type="checkbox" name="colour" value="Purple" aria-label="Purple"><span></span></label>
+              <label class="colour" style="--colour:#ff7ccf"><input type="checkbox" name="colour" value="Pink" aria-label="Pink"><span></span></label>
+              <label class="colour" style="--colour:#d6b588"><input type="checkbox" name="colour" value="Tan" aria-label="Tan"><span></span></label>
+              <label class="colour" style="--colour:#482e1b"><input type="checkbox" name="colour" value="Brown" aria-label="Brown"><span></span></label>
+              <label class="colour" style="--colour:#fff"><input type="checkbox" name="colour" value="White" aria-label="White"><span></span></label>
+              <label class="colour" style="--colour:#7e7e7e"><input type="checkbox" name="colour" value="Grey" aria-label="Grey"><span></span></label>
+              <label class="colour" style="--colour:#000"><input type="checkbox" name="colour" value="Black" aria-label="Black"><span></span></label>
+            </fieldset>
+            <div class="field-label image-label">Image</div>
+            <label class="image-upload">
+              <input id="image" name="image" type="file" accept="image/*" aria-label="Upload or take photo">
+              <span class="upload-prompt">Upload or Take Photo</span>
+              <img class="image-preview" alt="Selected clothing" hidden>
+            </label>
+            <button class="save-item" type="submit">Save</button>
+            <button class="delete-item" type="button" hidden>Delete Item</button>
+            <p class="form-message" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <button class="restart" type="button" hidden>Restart prototype</button>
+  <p class="restart-message" role="status" aria-live="polite"></p>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const phoneSpace = document.querySelector('.phone-space');
+    const phone = document.querySelector('.phone');
+    const authPanel = document.querySelector('.auth-panel');
+    const authForm = document.querySelector('.auth-form');
+    const authMessage = document.querySelector('.auth-message');
+    const authToggle = document.querySelector('.auth-toggle');
+    const signOutButton = document.querySelector('.sign-out');
+    const closetAppElements = [...document.querySelector('.screen').children]
+      .filter(element => element !== authPanel && element !== signOutButton);
+    closetAppElements.forEach(element => { element.inert = true; });
+    const supabaseConfig = window.SUPABASE_CONFIG || {};
+    const supabaseClient = window.supabase && supabaseConfig.url && supabaseConfig.anonKey
+      ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey)
+      : null;
+
+    function fitPhone() {
+      const scale = Math.max(0.01, Math.min(1, (window.innerWidth - 32) / 421, (window.innerHeight - 88) / 880));
+      phoneSpace.style.width = `${421 * scale}px`;
+      phoneSpace.style.height = `${880 * scale}px`;
+      phone.style.transform = `scale(${scale})`;
+    }
+
+    const sheet = document.querySelector('.sheet');
+    const overlay = document.querySelector('.overlay');
+    const form = document.querySelector('#item-form');
+    const closet = document.querySelector('.closet-items');
+    const search = document.querySelector('.search-items');
+    const grid = document.querySelector('.closet-grid');
+    const trackerTab = document.querySelector('.tracker');
+    const outfitTab = document.querySelector('.outfit');
+    const addItemButton = document.querySelector('[data-open-sheet].add-item');
+    const newOutfitButton = document.querySelector('.new-outfit');
+    const outfitPicker = document.querySelector('.outfit-picker');
+    const pickerGrid = document.querySelector('.picker-grid');
+    const pickerItems = document.querySelector('.picker-items');
+    const pickerSearch = document.querySelector('.picker-search');
+    const pickerClose = document.querySelector('.picker-close');
+    const pickerSubtitle = document.querySelector('.picker-subtitle');
+    const useClothes = document.querySelector('.use-clothes');
+    const arrange = document.querySelector('.arrange');
+    const arrangeForm = document.querySelector('.arrange-content');
+    const arrangeItems = document.querySelector('.arrange-items');
+    const arrangeMessage = document.querySelector('.arrange-message');
+    const selectedClothes = new Set();
+    let outfitPool = [];
+    let editingOutfitIndex = null;
+    let outfitDraft = null;
+    let selectionBeforePicker = [];
+    let currentTab = 'tracker';
+    const imageInput = document.querySelector('#image');
+    const imagePreview = document.querySelector('.image-preview');
+    const uploadPrompt = document.querySelector('.upload-prompt');
+    const message = document.querySelector('.form-message');
+    const details = document.querySelector('.details');
+    const editButton = document.querySelector('.edit-item');
+    const detailsContent = document.querySelector('.details-content');
+    const deleteButton = document.querySelector('.delete-item');
+    const colourValues = { Red: '#d12d2d', Orange: '#d1722d', Yellow: '#d1c42d', Green: '#47b53d', Blue: '#2dabd1', Purple: '#9b4dbc', Pink: '#ff7ccf', Tan: '#d6b588', Brown: '#482e1b', White: '#fff', Grey: '#7e7e7e', Black: '#000' };
+    let items = [];
+    let outfits = [];
+    let imageData = '';
+    let imagePath = '';
+    let imageVersion = 0;
+    let currentUser = null;
+    let isSignUp = false;
+    let openingButton;
+    let selectedIndex = null;
+    let editingIndex = null;
+
+    if (!supabaseClient) {
+      authMessage.textContent = 'Add your Supabase project URL and anon key to supabase-config.js to enable sign in.';
+      authForm.querySelector('.auth-submit').disabled = true;
+      authToggle.disabled = true;
+    }
+
+    async function getSignedImageUrl(path) {
+      if (!path) return '';
+      const { data, error } = await supabaseClient.storage.from('clothing-images').createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    }
+
+    async function loadUserData() {
+      const [itemsResult, outfitsResult] = await Promise.all([
+        supabaseClient.from('clothing_items').select('id,type,brand,colours,image_path').order('created_at'),
+        supabaseClient.from('outfits').select('id,name,formality,clothes').order('created_at')
+      ]);
+      if (itemsResult.error) throw itemsResult.error;
+      if (outfitsResult.error) throw outfitsResult.error;
+      items = await Promise.all(itemsResult.data.map(async row => ({
+        id: row.id,
+        type: row.type,
+        brand: row.brand,
+        colours: row.colours || [],
+        imagePath: row.image_path || '',
+        image: await getSignedImageUrl(row.image_path)
+      })));
+      outfits = await Promise.all(outfitsResult.data.map(async row => ({
+        id: row.id,
+        name: row.name,
+        formality: row.formality,
+        clothes: await Promise.all((row.clothes || []).map(async clothing => ({
+          ...clothing,
+          image: await getSignedImageUrl(clothing.imagePath)
+        })))
+      })));
+      renderItems();
+    }
+
+    function referencedImagePaths() {
+      return new Set([
+        ...items.map(item => item.imagePath),
+        ...outfits.flatMap(outfit => (outfit.clothes || []).map(clothing => clothing.imagePath))
+      ].filter(Boolean));
+    }
+
+    async function removeUnreferencedImages(paths) {
+      const unused = [...new Set(paths.filter(path => path && !referencedImagePaths().has(path)))];
+      if (!unused.length) return;
+      const { error } = await supabaseClient.storage.from('clothing-images').remove(unused);
+      if (error) throw error;
+    }
+
+    async function uploadImage(file) {
+      const extension = file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'img';
+      const path = `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+      const { error } = await supabaseClient.storage.from('clothing-images').upload(path, file, {
+        contentType: file.type,
+        upsert: false
+      });
+      if (error) throw error;
+      return path;
+    }
+
+    async function handleSession(session) {
+      currentUser = session?.user || null;
+      authPanel.hidden = false;
+      signOutButton.hidden = !currentUser;
+      document.querySelector('.restart').hidden = !currentUser;
+      if (!currentUser) {
+        items = [];
+        outfits = [];
+        renderItems();
+        return;
+      }
+      authMessage.textContent = 'Loading your closet...';
+      try {
+        await loadUserData();
+        authPanel.hidden = true;
+        closetAppElements.forEach(element => { element.inert = false; });
+      } catch (error) {
+        console.error('Could not load your closet from Supabase.', error);
+        authMessage.textContent = 'Could not load your closet. Check your Supabase setup and try signing in again.';
+      }
+    }
+
+    authToggle.addEventListener('click', () => {
+      isSignUp = !isSignUp;
+      authForm.querySelector('.auth-submit').textContent = isSignUp ? 'Create account' : 'Sign in';
+      authForm.querySelector('.auth-password').autocomplete = isSignUp ? 'new-password' : 'current-password';
+      authToggle.textContent = isSignUp ? 'Already have an account? Sign in' : 'Create an account';
+      authMessage.textContent = '';
+    });
+
+    authForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (!supabaseClient) return;
+      const email = authForm.querySelector('.auth-email').value.trim();
+      const password = authForm.querySelector('.auth-password').value;
+      try {
+        const result = isSignUp
+          ? await supabaseClient.auth.signUp({ email, password })
+          : await supabaseClient.auth.signInWithPassword({ email, password });
+        if (result.error) {
+          authMessage.textContent = result.error.message;
+          return;
+        }
+        if (isSignUp && !result.data.session) {
+          authMessage.textContent = 'Check your email to confirm your account, then sign in.';
+        }
+      } catch (error) {
+        console.error('Could not authenticate with Supabase.', error);
+        authMessage.textContent = 'Could not connect to Supabase. Check your connection and try again.';
+      }
+    });
+
+    signOutButton.addEventListener('click', async () => {
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+      } catch (error) {
+        document.querySelector('.restart-message').textContent = 'Could not sign out. Please try again.';
+        console.error('Could not sign out.', error);
+      }
+    });
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange((_event, session) => {
+        queueMicrotask(() => handleSession(session));
+      });
+      supabaseClient.auth.getSession().then(({ data, error }) => {
+        if (error) {
+          authMessage.textContent = 'Could not check your sign-in session. Please refresh the page.';
+          console.error('Could not check the Supabase session.', error);
+          return;
+        }
+        handleSession(data.session);
+      });
+    }
+
+    function updateSelection() {
+      const count = selectedClothes.size;
+      pickerSubtitle.textContent = count ? `${count} ${count === 1 ? 'Clothing Item' : 'Clothes'} Selected` : 'Select Clothes';
+      useClothes.hidden = count === 0;
+    }
+
+    function renderPicker() {
+      updateSelection();
+      pickerGrid.replaceChildren();
+      pickerItems.scrollTop = 0;
+      pickerItems.classList.toggle('populated', outfitPool.length > 0);
+      pickerSearch.hidden = !outfitPool.length;
+      if (!outfitPool.length) {
+        pickerItems.classList.remove('scrollable');
+        const first = document.createElement('div');
+        first.className = 'tile tile-one';
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'empty-trigger';
+        button.innerHTML = '<span>No clothes added yet...</span><span class="prompt">Try adding one?</span>';
+        button.addEventListener('click', openSheet);
+        empty.append(button);
+        first.append(empty);
+        pickerGrid.append(first);
+        for (let i = 1; i < 6; i++) {
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.setAttribute('aria-hidden', 'true');
+          pickerGrid.append(tile);
+        }
+        return;
+      }
+      const query = pickerSearch.value.trim().toLocaleLowerCase();
+      const matches = outfitPool.filter(item => [item.type, item.brand, ...(item.colours || [])]
+        .some(value => value && value.toLocaleLowerCase().includes(query)));
+      const visibleRows = Math.floor((pickerItems.clientHeight + 28) / 224);
+      pickerItems.classList.toggle('scrollable', Math.ceil(matches.length / 2) > visibleRows);
+      for (const item of matches) {
+        const index = outfitPool.indexOf(item);
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'tile has-item';
+        tile.classList.toggle('selected', selectedClothes.has(index));
+        tile.setAttribute('aria-label', [item.type, item.brand, ...(item.colours || [])].filter(Boolean).join(', '));
+        tile.setAttribute('aria-pressed', String(selectedClothes.has(index)));
+        tile.addEventListener('click', () => {
+          if (selectedClothes.has(index)) selectedClothes.delete(index);
+          else selectedClothes.add(index);
+          tile.classList.toggle('selected', selectedClothes.has(index));
+          tile.setAttribute('aria-pressed', String(selectedClothes.has(index)));
+          updateSelection();
+        });
+        const frame = document.createElement('div');
+        frame.className = 'tile-frame';
+        if (item.image) {
+          const image = document.createElement('img');
+          image.className = 'tile-image';
+          image.src = item.image;
+          image.alt = '';
+          frame.append(image);
+        } else {
+          const name = document.createElement('span');
+          name.className = 'tile-name';
+          name.textContent = item.type;
+          frame.append(name);
+        }
+        tile.append(frame);
+        pickerGrid.append(tile);
+      }
+      if (!matches.length) {
+        const notice = document.createElement('p');
+        notice.className = 'no-results';
+        notice.setAttribute('role', 'status');
+        notice.textContent = 'No matching items found.';
+        pickerGrid.append(notice);
+      }
+    }
+
+    function captureOutfitDraft() {
+      const data = new FormData(arrangeForm);
+      outfitDraft = {
+        name: arrangeForm.elements.outfitName.value,
+        formality: data.get('formality') || '',
+        choices: Object.fromEntries([...selectedClothes].map(index => [index, {
+          position: data.get(`position-${index}`) || '', layer: data.get(`layer-${index}`) || ''
+        }]))
+      };
+    }
+
+    function openArrange() {
+      if (!selectedClothes.size) return;
+      arrangeForm.reset();
+      document.querySelector('#arrange-title').textContent = editingOutfitIndex === null ? 'New Outfit' : 'Edit Outfit';
+      document.querySelector('.reselect-clothes').hidden = editingOutfitIndex === null;
+      document.querySelector('.outfit-delete').hidden = editingOutfitIndex === null;
+      if (outfitDraft) {
+        arrangeForm.elements.outfitName.value = outfitDraft.name || '';
+        const formality = [...arrangeForm.querySelectorAll('[name="formality"]')].find(input => input.value === outfitDraft.formality);
+        if (formality) formality.checked = true;
+      }
+      arrangeMessage.textContent = '';
+      arrangeItems.replaceChildren();
+      for (const index of selectedClothes) {
+        const item = outfitPool[index];
+        if (!item) continue;
+        const row = document.createElement('div');
+        row.className = 'arrange-row';
+        const tile = document.createElement('div');
+        tile.className = 'tile arrange-tile';
+        tile.setAttribute('role', 'img');
+        tile.setAttribute('aria-label', item.type);
+        const frame = document.createElement('div');
+        frame.className = 'tile-frame';
+        if (item.image) {
+          const image = document.createElement('img');
+          image.className = 'tile-image';
+          image.src = item.image;
+          image.alt = '';
+          frame.append(image);
+        } else {
+          const name = document.createElement('span');
+          name.className = 'tile-name';
+          name.textContent = item.type;
+          frame.append(name);
+        }
+        tile.append(frame);
+        const options = document.createElement('div');
+        options.className = 'arrange-options';
+        for (const [groupName, values] of [['position', ['Top', 'Bottom']], ['layer', ['Base Layer', 'Mid Layer', 'Outer Layer']]]) {
+          const group = document.createElement('fieldset');
+          group.className = `arrange-group${groupName === 'layer' ? ' arrange-layers' : ''}`;
+          group.setAttribute('aria-label', `${item.type} ${groupName}`);
+          for (const value of values) {
+            const label = document.createElement('label');
+            label.className = 'choice';
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = `${groupName}-${index}`;
+            input.value = value;
+            input.checked = outfitDraft?.choices?.[index]?.[groupName] === value;
+            const text = document.createElement('span');
+            text.textContent = value;
+            label.append(input, text);
+            group.append(label);
+          }
+          options.append(group);
+        }
+        row.append(tile, options);
+        arrangeItems.append(row);
+      }
+      outfitPicker.hidden = true;
+      arrange.hidden = false;
+      arrange.scrollTop = 0;
+      document.querySelector('.arrange-back').focus();
+    }
+
+    function openPicker() {
+      arrange.hidden = true;
+      editingOutfitIndex = null;
+      outfitDraft = null;
+      outfitPool = [...items];
+      selectedClothes.clear();
+      pickerSearch.value = '';
+      outfitPicker.hidden = false;
+      renderPicker();
+      pickerClose.focus();
+    }
+
+    function closePicker() {
+      outfitPicker.hidden = true;
+      if (outfitDraft) {
+        selectedClothes.clear();
+        selectionBeforePicker.forEach(index => selectedClothes.add(index));
+        openArrange();
+      } else newOutfitButton.focus();
+    }
+
+    function editOutfit(index) {
+      editingOutfitIndex = index;
+      const outfit = outfits[index];
+      outfitPool = [...items];
+      selectedClothes.clear();
+      const choices = {};
+      for (const clothing of outfit.clothes || []) {
+        let poolIndex = outfitPool.findIndex((item, i) => !selectedClothes.has(i) &&
+          item.type === clothing.type && item.brand === clothing.brand && item.imagePath === clothing.imagePath &&
+          JSON.stringify(item.colours || []) === JSON.stringify(clothing.colours || []));
+        if (poolIndex < 0) { poolIndex = outfitPool.length; outfitPool.push(clothing); }
+        selectedClothes.add(poolIndex);
+        choices[poolIndex] = { position: clothing.position || '', layer: clothing.layer || '' };
+      }
+      outfitDraft = { name: outfit.name, formality: outfit.formality, choices };
+      openArrange();
+    }
+
+    function switchTab(tab) {
+      if (currentTab === tab) return;
+      if (!sheet.hidden || editingIndex !== null) closeSheet();
+      dismissDetails();
+      currentTab = tab;
+      const isOutfit = tab === 'outfit';
+      search.value = '';
+      search.setAttribute('aria-label', isOutfit ? 'Search outfits' : 'Search clothing items');
+      trackerTab.toggleAttribute('aria-current', !isOutfit);
+      if (!isOutfit) trackerTab.setAttribute('aria-current', 'page');
+      outfitTab.toggleAttribute('aria-current', isOutfit);
+      if (isOutfit) outfitTab.setAttribute('aria-current', 'page');
+      document.querySelector('.active-tab').classList.toggle('outfit-active', isOutfit);
+      addItemButton.hidden = isOutfit;
+      newOutfitButton.hidden = !isOutfit;
+      outfitPicker.hidden = true;
+      arrange.hidden = true;
+      closet.setAttribute('aria-label', isOutfit ? 'Outfits' : 'Clothing items');
+      renderItems();
+    }
+
+    trackerTab.addEventListener('click', () => switchTab('tracker'));
+    outfitTab.addEventListener('click', () => switchTab('outfit'));
+    newOutfitButton.addEventListener('click', openPicker);
+    pickerClose.addEventListener('click', closePicker);
+    useClothes.addEventListener('click', openArrange);
+    function reselectClothes() {
+      captureOutfitDraft();
+      selectionBeforePicker = [...selectedClothes];
+      pickerSearch.value = '';
+      arrange.hidden = true;
+      outfitPicker.hidden = false;
+      renderPicker();
+      pickerClose.focus();
+    }
+    document.querySelector('.arrange-back').addEventListener('click', reselectClothes);
+    document.querySelector('.arrange-exit').addEventListener('click', () => {
+      arrange.hidden = true;
+      editingOutfitIndex = null;
+      outfitDraft = null;
+      newOutfitButton.focus();
+    });
+    document.querySelector('.reselect-clothes').addEventListener('click', reselectClothes);
+    document.querySelector('.outfit-delete').addEventListener('click', async () => {
+      if (editingOutfitIndex === null || !window.confirm('Delete this outfit?')) return;
+      const outfit = outfits[editingOutfitIndex];
+      try {
+        const { error } = await supabaseClient.from('outfits').delete().eq('id', outfit.id);
+        if (error) throw error;
+      } catch (error) {
+        console.error('Could not delete the outfit.', error);
+        arrangeMessage.textContent = 'Could not delete the outfit. Please try again.';
+        return;
+      }
+      outfits = outfits.filter((_, index) => index !== editingOutfitIndex);
+      try {
+        await removeUnreferencedImages((outfit.clothes || []).map(clothing => clothing.imagePath));
+      } catch (cleanupError) {
+        console.error('The outfit was deleted, but an unused image could not be removed.', cleanupError);
+        arrangeMessage.textContent = 'Outfit deleted, but an unused image could not be removed.';
+      }
+      editingOutfitIndex = null;
+      outfitDraft = null;
+      arrange.hidden = true;
+      search.value = '';
+      renderItems();
+      newOutfitButton.focus();
+    });
+    arrangeForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const name = arrangeForm.elements.outfitName.value.trim();
+      if (!name) {
+        arrangeForm.elements.outfitName.value = '';
+        arrangeForm.elements.outfitName.reportValidity();
+        return;
+      }
+      const formData = new FormData(arrangeForm);
+      const clothes = [...selectedClothes].filter(index => outfitPool[index]).map(index => ({
+        type: outfitPool[index].type,
+        brand: outfitPool[index].brand || '',
+        colours: outfitPool[index].colours || [],
+        imagePath: outfitPool[index].imagePath || '',
+        image: outfitPool[index].image || '',
+        position: formData.get(`position-${index}`) || '',
+        layer: formData.get(`layer-${index}`) || ''
+      }));
+      if (!clothes.length) { arrangeMessage.textContent = 'Select at least one clothing item.'; return; }
+      const outfit = { name, formality: formData.get('formality') || '', clothes };
+      const savedClothes = clothes.map(({ image, ...clothing }) => clothing);
+      const payload = { ...outfit, clothes: savedClothes };
+      const existing = editingOutfitIndex === null ? null : outfits[editingOutfitIndex];
+      let result;
+      try {
+        result = existing
+          ? await supabaseClient.from('outfits').update(payload).eq('id', existing.id).select('id').single()
+          : await supabaseClient.from('outfits').insert({ ...payload, user_id: currentUser.id }).select('id').single();
+      } catch (error) {
+        console.error('Could not save the outfit.', error);
+        arrangeMessage.textContent = 'Could not save the outfit. Please try again.';
+        return;
+      }
+      if (result.error) {
+        console.error('Could not save the outfit.', result.error);
+        arrangeMessage.textContent = 'Could not save the outfit. Please try again.';
+        return;
+      }
+      const savedOutfit = { ...outfit, id: result.data.id };
+      if (editingOutfitIndex === null) outfits.push(savedOutfit);
+      else outfits[editingOutfitIndex] = savedOutfit;
+      if (existing) {
+        try {
+          await removeUnreferencedImages((existing.clothes || []).map(clothing => clothing.imagePath));
+        } catch (error) {
+          console.error('The outfit was saved, but an unused image could not be removed.', error);
+          document.querySelector('.restart-message').textContent = 'Outfit saved, but an unused image could not be removed.';
+        }
+      }
+      editingOutfitIndex = null;
+      outfitDraft = null;
+      arrange.hidden = true;
+      outfitPicker.hidden = true;
+      search.value = '';
+      renderItems();
+      newOutfitButton.focus();
+    });
+    pickerSearch.addEventListener('input', renderPicker);
+
+    function renderItems() {
+      if (currentTab === 'outfit' ? !outfits.length : !items.length) {
+        search.value = '';
+        search.hidden = true;
+        closet.classList.remove('populated', 'scrollable');
+        grid.replaceChildren();
+        const tile = document.createElement('div');
+        tile.className = 'tile tile-one';
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'empty-trigger';
+        if (currentTab === 'outfit') {
+          button.innerHTML = '<span>No outfits<br>made yet...</span><span class="prompt">Try making one?</span>';
+          button.addEventListener('click', openPicker);
+        } else {
+          button.dataset.openSheet = '';
+          button.innerHTML = '<span>No clothes added yet...</span><span class="prompt">Try adding one?</span>';
+          button.addEventListener('click', openSheet);
+        }
+        empty.append(button);
+        tile.append(empty);
+        grid.append(tile);
+        for (let i = 1; i < 6; i++) {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'tile';
+          placeholder.setAttribute('aria-hidden', 'true');
+          grid.append(placeholder);
+        }
+        return;
+      }
+      search.hidden = false;
+      closet.classList.add('populated');
+      const query = search.value.trim().toLocaleLowerCase();
+      const matching = currentTab === 'outfit'
+        ? outfits.filter(outfit => [outfit.name, outfit.formality].some(value => value && value.toLocaleLowerCase().includes(query)))
+        : items.filter(item => [item.type, item.brand, ...(item.colours || [])]
+          .some(value => value && value.toLocaleLowerCase().includes(query)));
+      const visibleRows = Math.floor((closet.clientHeight + 28) / (196 + 28));
+      const rows = Math.ceil(matching.length / 2);
+      closet.classList.toggle('scrollable', rows > visibleRows);
+      grid.replaceChildren();
+      closet.scrollTop = 0;
+      for (const item of matching) {
+        if (currentTab === 'outfit') {
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className = 'tile has-item';
+          tile.setAttribute('aria-label', `Edit outfit ${item.name}: ${(item.clothes || []).map(clothing => clothing.type).join(', ')}`);
+          tile.addEventListener('click', () => editOutfit(outfits.indexOf(item)));
+          const frame = document.createElement('div');
+          frame.className = 'tile-frame';
+          const collage = document.createElement('div');
+          const clothes = item.clothes || [];
+          collage.className = `outfit-collage${clothes.length === 1 ? ' single' : ''}`;
+          for (const clothing of clothes) {
+            const piece = document.createElement('div');
+            piece.className = 'collage-piece';
+            if (clothing.image) {
+              const image = document.createElement('img');
+              image.src = clothing.image;
+              image.alt = '';
+              piece.append(image);
+            } else {
+              const name = document.createElement('span');
+              name.className = 'tile-name';
+              name.textContent = clothing.type;
+              piece.append(name);
+            }
+            collage.append(piece);
+          }
+          frame.append(collage);
+          tile.append(frame);
+          grid.append(tile);
+          continue;
+        }
+        const tile = document.createElement('button');
+        const index = items.indexOf(item);
+        tile.type = 'button';
+        tile.className = 'tile has-item';
+        tile.setAttribute('aria-label', [item.type, item.brand, ...(item.colours || [])].filter(Boolean).join(', '));
+        tile.setAttribute('aria-pressed', String(selectedIndex === index));
+        if (selectedIndex === index) tile.classList.add('selected');
+        tile.addEventListener('click', () => selectItem(index, tile));
+        const frame = document.createElement('div');
+        frame.className = 'tile-frame';
+        if (item.image) {
+          const image = document.createElement('img');
+          image.className = 'tile-image';
+          image.src = item.image;
+          image.alt = '';
+          frame.append(image);
+        } else {
+          const name = document.createElement('span');
+          name.className = 'tile-name';
+          name.textContent = item.type;
+          frame.append(name);
+        }
+        tile.append(frame);
+        grid.append(tile);
+      }
+      if (!matching.length) {
+        const message = document.createElement('p');
+        message.className = 'no-results';
+        message.setAttribute('role', 'status');
+        message.textContent = 'No matching items found.';
+        grid.append(message);
+      }
+    }
+
+    function dismissDetails() {
+      if (editingIndex !== null) closeSheet();
+      details.hidden = true;
+      selectedIndex = null;
+      closet.querySelectorAll('.selected').forEach(tile => {
+        tile.classList.remove('selected');
+        tile.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    function selectItem(index, tile) {
+      dismissDetails();
+      selectedIndex = index;
+      tile.classList.add('selected');
+      tile.setAttribute('aria-pressed', 'true');
+      const item = items[index];
+      document.querySelector('.detail-type').textContent = item.type;
+      document.querySelector('.detail-brand').textContent = item.brand || '—';
+      const colours = document.querySelector('.detail-colours');
+      colours.replaceChildren();
+      for (const colour of item.colours || []) {
+        if (!colourValues[colour]) continue;
+        const swatch = document.createElement('span');
+        swatch.className = 'detail-swatch';
+        swatch.style.setProperty('--colour', colourValues[colour]);
+        swatch.setAttribute('role', 'img');
+        swatch.setAttribute('aria-label', colour);
+        colours.append(swatch);
+      }
+      if (!colours.hasChildNodes()) colours.textContent = '—';
+      details.hidden = false;
+      detailsContent.style.minHeight = `${Math.max(details.clientHeight, colours.offsetTop + colours.offsetHeight + 28)}px`;
+      details.scrollTop = 0;
+    }
+
+    document.addEventListener('click', event => {
+      if (!details.hidden && (sheet.hidden || editingIndex !== null) && !details.contains(event.target) && !event.target.closest('.has-item')) dismissDetails();
+    });
+    search.addEventListener('input', () => { dismissDetails(); renderItems(); });
+    document.querySelector('.restart').addEventListener('click', async () => {
+      if (!currentUser) return;
+      if (!window.confirm('Restart the prototype and delete all saved clothing items and outfits?')) return;
+      const paths = [...referencedImagePaths()];
+      let itemsResult;
+      let outfitsResult;
+      try {
+        [itemsResult, outfitsResult] = await Promise.all([
+          supabaseClient.from('clothing_items').delete().eq('user_id', currentUser.id),
+          supabaseClient.from('outfits').delete().eq('user_id', currentUser.id)
+        ]);
+      } catch (error) {
+        console.error('Could not clear saved items and outfits.', error);
+        document.querySelector('.restart-message').textContent = 'Could not clear saved items. Please try again.';
+        return;
+      }
+      if (itemsResult.error || outfitsResult.error) {
+        console.error('Could not clear all saved items and outfits.', itemsResult.error || outfitsResult.error);
+        document.querySelector('.restart-message').textContent = 'Could not clear all saved items. Please try again.';
+        return;
+      }
+      items = [];
+      outfits = [];
+      renderItems();
+      try {
+        await removeUnreferencedImages(paths);
+      } catch (error) {
+        console.error('Items were cleared, but some stored images could not be removed.', error);
+        document.querySelector('.restart-message').textContent = 'Items cleared, but some stored images could not be removed.';
+      }
+    });
+
+    function openSheet(event) {
+      openingButton = event.currentTarget;
+      editingIndex = openingButton === editButton ? selectedIndex : null;
+      const item = editingIndex === null ? null : items[editingIndex];
+      deleteButton.hidden = !item;
+      if (!item) dismissDetails();
+      form.reset();
+      document.querySelector('#sheet-title').textContent = item ? 'Edit Item' : 'Add Item';
+      if (item) {
+        form.elements.type.value = item.type;
+        form.elements.brand.value = item.brand || '';
+        form.querySelectorAll('[name="colour"]').forEach(input => { input.checked = (item.colours || []).includes(input.value); });
+      }
+      imageVersion++;
+      imageData = item?.image || '';
+      imagePath = item?.imagePath || '';
+      if (imageData) imagePreview.src = imageData;
+      else imagePreview.removeAttribute('src');
+      imagePreview.hidden = !imageData;
+      uploadPrompt.hidden = !!imageData;
+      message.textContent = '';
+      if (item) {
+        detailsContent.hidden = true;
+        editButton.hidden = true;
+        details.append(form);
+        details.scrollTop = 0;
+        sheet.hidden = true;
+        overlay.hidden = true;
+      } else {
+        sheet.append(form);
+        sheet.hidden = false;
+        overlay.hidden = false;
+        sheet.scrollTop = 0;
+      }
+      document.querySelector('.close-sheet').focus();
+    }
+
+    function closeSheet() {
+      imageVersion++;
+      sheet.hidden = true;
+      overlay.hidden = true;
+      if (editingIndex !== null) {
+        deleteButton.hidden = true;
+        sheet.append(form);
+        detailsContent.hidden = false;
+        editButton.hidden = false;
+        editingIndex = null;
+      }
+      if (openingButton && openingButton.isConnected) openingButton.focus();
+      else document.querySelector('.add-item').focus();
+    }
+
+    document.querySelectorAll('[data-open-sheet]').forEach(button => button.addEventListener('click', openSheet));
+    editButton.addEventListener('click', openSheet);
+    deleteButton.addEventListener('click', async () => {
+      if (selectedIndex === null || !window.confirm('Delete this clothing item?')) return;
+      const item = items[selectedIndex];
+      try {
+        const { error } = await supabaseClient.from('clothing_items').delete().eq('id', item.id);
+        if (error) throw error;
+      } catch (error) {
+        console.error('Could not delete the clothing item.', error);
+        message.textContent = 'Could not delete this item. Please try again.';
+        return;
+      }
+      items = items.filter((_, index) => index !== selectedIndex);
+      dismissDetails();
+      renderItems();
+      try {
+        await removeUnreferencedImages([item.imagePath]);
+      } catch (cleanupError) {
+        console.error('The item was deleted, but its unused image could not be removed.', cleanupError);
+        document.querySelector('.restart-message').textContent = 'Item deleted, but its image could not be removed.';
+      }
+      document.querySelector('.add-item').focus();
+    });
+    document.querySelector('.close-sheet').addEventListener('click', closeSheet);
+    overlay.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        if (!sheet.hidden || editingIndex !== null) closeSheet();
+        else if (!details.hidden) dismissDetails();
+        else if (!arrange.hidden) reselectClothes();
+        else if (!outfitPicker.hidden) closePicker();
+      }
+      if (event.key === 'Tab' && !authPanel.hidden) {
+        const controls = [...authPanel.querySelectorAll('button:not(:disabled), input:not(:disabled)')];
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+      if (event.key === 'Tab' && !sheet.hidden) {
+        const controls = [...sheet.querySelectorAll('button, input')].filter(element => !element.disabled);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+
+    imageInput.addEventListener('change', () => {
+      const file = imageInput.files[0];
+      if (!file) return;
+      const version = ++imageVersion;
+      imageData = '';
+      imagePath = '';
+      imagePreview.hidden = true;
+      uploadPrompt.hidden = false;
+      message.textContent = '';
+      if (!file.type.startsWith('image/')) {
+        message.textContent = 'Please select an image file.';
+        imageInput.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (version !== imageVersion) return;
+        imageData = reader.result;
+        imagePreview.src = imageData;
+        imagePreview.hidden = false;
+        uploadPrompt.hidden = true;
+      };
+      reader.onerror = () => { if (version === imageVersion) message.textContent = 'Could not read the image. Please try another file.'; };
+      reader.readAsDataURL(file);
+    });
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const type = form.elements.type.value.trim();
+      if (!type) { form.elements.type.value = ''; form.elements.type.reportValidity(); return; }
+      if (imageInput.files.length && !imageData) { message.textContent = 'Please wait for the image to load or choose another image.'; return; }
+      const existing = editingIndex === null ? null : items[editingIndex];
+      let savedImagePath = imagePath;
+      let uploadedPath = '';
+      let signedImage = imageData;
+      try {
+        if (imageData.startsWith('data:')) {
+          savedImagePath = await uploadImage(imageInput.files[0]);
+          uploadedPath = savedImagePath;
+        }
+        signedImage = await getSignedImageUrl(savedImagePath);
+      } catch (error) {
+        console.error('Could not upload the clothing image.', error);
+        if (uploadedPath) {
+          try { await removeUnreferencedImages([uploadedPath]); }
+          catch (cleanupError) { console.error('Could not remove the failed upload.', cleanupError); }
+        }
+        message.textContent = 'Could not upload the image. Please try again.';
+        return;
+      }
+      const payload = {
+        type,
+        brand: form.elements.brand.value.trim(),
+        colours: new FormData(form).getAll('colour'),
+        image_path: savedImagePath || null
+      };
+      let result;
+      try {
+        result = existing
+          ? await supabaseClient.from('clothing_items').update(payload).eq('id', existing.id).select('id').single()
+          : await supabaseClient.from('clothing_items').insert({ ...payload, user_id: currentUser.id }).select('id').single();
+      } catch (error) {
+        console.error('Could not save the clothing item.', error);
+        if (uploadedPath) {
+          try { await removeUnreferencedImages([uploadedPath]); }
+          catch (cleanupError) { console.error('Could not remove the failed upload.', cleanupError); }
+        }
+        message.textContent = 'Could not save this item. Please try again.';
+        return;
+      }
+      if (result.error) {
+        console.error('Could not save the clothing item.', result.error);
+        if (uploadedPath) {
+          try { await removeUnreferencedImages([uploadedPath]); }
+          catch (cleanupError) { console.error('Could not remove the failed upload.', cleanupError); }
+        }
+        message.textContent = 'Could not save this item. Please try again.';
+        return;
+      }
+      const item = { ...payload, id: result.data.id, imagePath: savedImagePath, image: signedImage };
+      delete item.image_path;
+      if (editingIndex === null) items.push(item);
+      else items[editingIndex] = item;
+      const pickerWasOpen = !outfitPicker.hidden;
+      if (pickerWasOpen) outfitPool.push(item);
+      if (existing?.imagePath && existing.imagePath !== savedImagePath) {
+        try {
+          await removeUnreferencedImages([existing.imagePath]);
+        } catch (error) {
+          console.error('The item was saved, but its previous image could not be removed.', error);
+          document.querySelector('.restart-message').textContent = 'Item saved, but its previous image could not be removed.';
+        }
+      }
+      if (editingIndex !== null) closeSheet();
+      dismissDetails();
+      if (pickerWasOpen) renderPicker();
+      else renderItems();
+      if (!sheet.hidden) closeSheet();
+      if (pickerWasOpen) pickerClose.focus();
+    });
+
+    window.addEventListener('resize', fitPhone);
+    fitPhone();
+    renderItems();
+  </script>
+</body>
+</html>
